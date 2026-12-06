@@ -1,40 +1,4 @@
-def optimiser_surface(perimetre_total):
-    """
-    Calcule les dimensions optimales pour obtenir la surface maximale
-    avec une ficelle de périmètre donné.
-    def optimiser_surface(perimetre_total):
-    """
-    Calcule les dimensions optimales pour obtenir la surface maximale
-    avec une ficelle de périmètre donné.
-    """
-    # Soit x la largeur et y la longueur.
-    # Périmètre = 2*x + 2*y = perimetre_total
-    # Donc x + y = perimetre_total / 2  =>  y = (perimetre_total / 2) - x 
-    
-    
-    demi_perimetre = perimetre_total / 2.0
-    
-    # La surface S(x) = x * (demi_perimetre - x) = -x^2 + demi_perimetre * x
-    # La dérivée S'(x) = demi_perimetre - 2*x
-    # S'(x) = 0  =>  x = demi_perimetre / 2
-    
-    x_opt = demi_perimetre / 2.0
-    y_opt = demi_perimetre - x_opt
-    surface_max = x_opt * y_opt
-    
-    return x_opt, y_opt, surface_max
 
-# --- Exécution du programme ---
-longueur_ficelle = 30  # cm
-
-largeur, longueur, surface = optimiser_surface(longueur_ficelle)
-
-print("=== RÉSULTAT DE L'OPTIMISATION ===")
-print(f"Longueur de la ficelle : {longueur_ficelle} cm")
-print(f"Largeur optimale (x)   : {largeur} cm")
-print(f"Longueur optimale (y)  : {longueur} cm")
-print(f"Forme obtenue          : Carré ({largeur} x {longueur} cm)")
-print(f"Surface maximale (S)   : {surface} cm²")
 
 
 
@@ -43,206 +7,134 @@ print(f"Surface maximale (S)   : {surface} cm²")
 
 nouveau travail
 
-
-def read_size():
-    n = int(input())
-    return n
-
-
-def read_numbers():
+def read_input():
+    size = int(input().strip())
     values = list(map(int, input().split()))
-    return values
+    if len(values) != size or size == 0:
+        raise ValueError("Entrée invalide : vérifiez la taille et les éléments.")
+    return size, values
 
 
 def count_ones(values):
-
-    total = 0
-
-    for number in values:
-
-        if number == 1:
-
-            total += 1
-
-    return total
+    return sum(1 for number in values if number == 1)
 
 
 def transform(values):
-
-    result = []
-
-    for number in values:
-
-        if number == 0:
-
-            result.append(1)
-
-        else:
-
-            result.append(-1)
-
-    return result
+    # Flipping 0 -> 1 (+1 gain) and 1 -> 0 (-1 loss)
+    return [1 if number == 0 else -1 for number in values]
 
 
 def kadane(values):
-
-    current = values[0]
-
-    best = values[0] 
-
-    index = 1
-
-    while index < len(values):
-
-        current = max(
-            values[index],
-            current + values[index]
-        )
-
+    current = best = values[0]
+    for number in values[1:]:
+        current = max(number, current + number)
         if current > best:
-
             best = current
-
-        index += 1
-
     return best
 
 
-def display_intro():
-
-    pass
-
-
-def display_result(answer):
-
-    print(answer)
-
-
-def verify_all_ones(total, size):
-
-    return total == size
-
-
 def calculate_answer(size, values):
-
     ones = count_ones(values)
-
-    if verify_all_ones(ones, size):
-
+    if ones == size:
         return size - 1
 
-    converted = transform(values)
-
-    gain = kadane(converted)
-
-    answer = ones + gain
-
-    return answer
+    gain = kadane(transform(values))
+    return ones + gain
 
 
 def solve():
-
-    size = read_size()
-
-    values = read_numbers()
-
-    answer = calculate_answer(
-        size,
-        values
-    )
-
-    display_result(answer)
-
-
-def separator():
-
-    pass
-
-
-def helper_one():
-
-    return True
-
-
-def helper_two():
-
-    return False
-
-
-def helper_three(a):
-
-    return a
-
-
-def helper_four(a, b):
-
-    return a + b
-
-
-def helper_five():
-
-    x = 0
-
-    x += 1
-
-    x -= 1
-
-    return x
-
-
-def helper_six():
-
-    value = 10
-
-    value *= 2
-
-    value //= 2
-
-    return value
-
-
-def helper_seven():
-
-    text = ""
-
-    return text
-
-
-def helper_eight():
-
-    numbers = []
-
-    return numbers
-
-
-def helper_nine():
-
-    return None
-
-
-def helper_ten():
-
-    return 0
-
-
-def main():
-
-    display_intro()
-
-    separator()
-
-    solve()
+    size, values = read_input()
+    answer = calculate_answer(size, values)
+    print(answer)
 
 
 if __name__ == "__main__":
+    solve()
 
-    main()
 
 
 
 
 nouveau travail
 
+def calculer_facture(item_price, purchase_quantity, discount_rate=0.10, tax_rate=0.20):
+    subtotal = item_price * purchase_quantity
+    discount = subtotal * discount_rate
+    price_after_discount = subtotal - discount
+    tax = price_after_discount * tax_rate
+    final_price = price_after_discount + tax
+    average_price = final_price / purchase_quantity if purchase_quantity > 0 else 0.0
+    return {
+        "subtotal": subtotal,
+        "discount": discount,
+        "price_after_discount": price_after_discount,
+        "tax": tax,
+        "final_price": final_price,
+        "average_price": average_price,
+    }
+
+
+def afficher_facture(
+    item_name,
+    item_price,
+    purchase_quantity,
+    store_name="Super Marché",
+    cashier="Alice",
+    invoice_number=1001,
+):
+    if purchase_quantity <= 0:
+        print("La quantité est invalide.")
+        return
+
+    calculs = calculer_facture(item_price, purchase_quantity)
+
+    print("===== FACTURE =====")
+    print(f"Magasin        : {store_name}")
+    print(f"Caissier       : {cashier}")
+    print(f"Facture N°     : {invoice_number}")
+    print("-----------------------------")
+    print(f"Article        : {item_name}")
+    print(f"Prix unitaire  : {item_price:.2f} €")
+    print(f"Quantité       : {purchase_quantity}")
+    print(f"Sous-total     : {calculs['subtotal']:.2f} €")
+    print(f"Réduction      : -{calculs['discount']:.2f} €")
+    print(f"Après réduc.   : {calculs['price_after_discount']:.2f} €")
+    print(f"TVA            : {calculs['tax']:.2f} €")
+    print(f"Prix final     : {calculs['final_price']:.2f} €")
+    print(f"Prix moyen/c.  : {calculs['average_price']:.2f} €")
+    print("-----------------------------")
+
+    for i in range(1, purchase_quantity + 1):
+        print(f"Caisse {i} : {item_name}")
+
+    print("-----------------------------")
+    for qty in (purchase_quantity * 2, 10, 15, 20):
+        print(f"{qty} caisses coûtent : {qty * item_price:.2f} €")
+
+    print("-----------------------------")
+    if calculs["final_price"] > 50:
+        print("Le prix final dépasse 50 €.")
+    else:
+        print("Le prix final est inférieur ou égal à 50 €.")
+
+    if item_price > 5:
+        print("Le produit est considéré comme premium.")
+    else:
+        print("Le produit est économique.")
+
+    print(f"Vous avez économisé : {calculs['discount']:.2f} €")
+    print("-----------------------------")
+    print("Merci pour votre achat !")
+    print("Revenez bientôt.")
+    print("Programme terminé.")
+
+
+if __name__ == "__main__":
+    afficher_facture(
+        item_name="Soda",
+        item_price=6.99,
+        purchase_quantity=5,
+    )
 
 
 
@@ -250,147 +142,3 @@ nouveau travail
 
 
 
-
-# Nom de l'article
-item_name = "Soda"
-
-# Prix d'une caisse
-item_price = 6.99
-
-# Quantité achetée
-purchase_quantity = 5
-
-# Calcul du coût total
-total_cost = item_price * purchase_quantity
-
-print("===== FACTURE =====")
-print("Article :", item_name)
-print("Prix par caisse :", item_price)
-print("Quantité :", purchase_quantity)
-print("Coût total :", total_cost)
-
-print("-----------------------------")
-
-# Réduction
-discount_rate = 0.10
-discount = total_cost * discount_rate
-price_after_discount = total_cost - discount
-
-print("Réduction :", discount)
-print("Prix après réduction :", price_after_discount)
-
-print("-----------------------------")
-
-# TVA
-tax_rate = 0.20
-tax = price_after_discount * tax_rate
-final_price = price_after_discount + tax
-
-print("TVA :", tax)
-print("Prix final :", final_price)
-
-print("-----------------------------")
-
-# Informations supplémentaires
-print("Résumé de l'achat")
-print("Article :", item_name)
-print("Prix unitaire :", item_price)
-print("Nombre de caisses :", purchase_quantity)
-print("Sous-total :", total_cost)
-print("Réduction appliquée :", discount)
-print("Montant TVA :", tax)
-print("Montant à payer :", final_price)
-
-print("-----------------------------")
-
-# Vérification
-if purchase_quantity > 0:
-    print("La quantité est valide.")
-else:
-    print("La quantité est invalide.")
-
-print("-----------------------------")
-
-# Prix moyen
-average_price = final_price / purchase_quantity
-print("Prix moyen par caisse :", average_price)
-
-print("-----------------------------")
-
-# Boucle d'affichage
-for i in range(1, purchase_quantity + 1):
-    print("Caisse", i, ":", item_name)
-
-print("-----------------------------")
-
-# Calculs supplémentaires
-double_quantity = purchase_quantity * 2
-double_cost = double_quantity * item_price
-
-print("Si vous achetez le double :")
-print("Quantité :", double_quantity)
-print("Coût :", double_cost)
-
-print("-----------------------------")
-
-# Achat de 10 caisses
-quantity10 = 10
-cost10 = quantity10 * item_price
-print("10 caisses coûtent :", cost10)
-
-# Achat de 15 caisses
-quantity15 = 15
-cost15 = quantity15 * item_price
-print("15 caisses coûtent :", cost15)
-
-# Achat de 20 caisses
-quantity20 = 20
-cost20 = quantity20 * item_price
-print("20 caisses coûtent :", cost20)
-
-print("-----------------------------")
-
-# Comparaison
-if final_price > 50:
-    print("Le prix final dépasse 50 €.")
-else:
-    print("Le prix final est inférieur ou égal à 50 €.")
-
-print("-----------------------------")
-
-# Message de fin
-print("Merci pour votre achat !")
-print("Revenez bientôt.")
-
-print("-----------------------------")
-
-# Informations supplémentaires
-store_name = "Super Marché"
-cashier = "Alice"
-print("Magasin :", store_name)
-print("Caissier :", cashier)
-
-print("-----------------------------")
-
-# Numéro de facture
-invoice_number = 1001
-print("Facture N° :", invoice_number)
-
-print("-----------------------------")
-
-# Vérification du prix
-if item_price > 5:
-    print("Le produit est considéré comme premium.")
-else:
-    print("Le produit est économique.")
-
-print("-----------------------------")
-
-# Économie réalisée
-saved_money = discount
-print("Vous avez économisé :", saved_money)
-
-print("-----------------------------")
-
-# Fin du programme
-print("Programme terminé.")
